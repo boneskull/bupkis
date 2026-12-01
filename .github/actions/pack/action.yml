@@ -31,7 +31,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: ./.github/actions/prepare
+    - uses: $/.github/actions/prepare
       with:
         node-version: ${{ inputs.node-version }}
     - name: Pack workspaces
