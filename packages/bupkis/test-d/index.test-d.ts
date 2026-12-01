@@ -30,7 +30,12 @@ import {
 } from 'bupkis';
 import type { AssertionError as NodeAssertionError } from 'node:assert';
 import { describe, it } from 'node:test';
-import { expectAssignable, expectError, expectType } from 'tsd';
+import {
+  expectAssignable,
+  expectError,
+  expectNotAssignable,
+  expectType,
+} from 'tsd';
 
 describe('expect', () => {
   it('should be a function', () => {
@@ -62,10 +67,11 @@ describe('expect', () => {
 
     // Verify return types are properly typed ExpectItExecutor functions.
     // Executors are widened to the union of subject inputs across every
-    // assertion sharing the leading phrase, since the runtime executor
-    // dispatches by subject shape (see SubjectUnionForPhrases).
+    // assertion sharing the leading phrase _and_ taking overlapping
+    // parameters, since the runtime executor dispatches by subject shape (see
+    // SubjectUnionForOverlap). `5` rules out the string `'to be greater than'`.
     expectType<(subject: unknown) => void>(isString);
-    expectType<(subject: number | string) => void>(isGreaterThan);
+    expectType<(subject: number) => void>(isGreaterThan);
     expectType<(subject: string) => void>(matches);
     expectType<(subject: unknown) => void>(isArray);
 
@@ -1132,6 +1138,50 @@ describe('Strict phrase enforcement', () => {
 
     it('should reject async phrases', () => {
       expectError(expect.it('to resolve'));
+    });
+  });
+
+  describe('expect.it() subject narrowing', () => {
+    it('should narrow by parameter type when a phrase spans subjects', () => {
+      // numeric and string assertions both own 'to be greater than'
+      expectType<types.ExpectItExecutor<number>>(
+        expect.it('to be greater than', 5),
+      );
+      expectType<types.ExpectItExecutor<string>>(
+        expect.it('to be greater than', 'a'),
+      );
+      expectError(expect.it('to be greater than', 5)('hello'));
+    });
+
+    it('should union subjects when phrase and parameters are shared', () => {
+      // 'to reject' belongs to functions, promises and async iterables
+      const rejects = expectAsync.it('to reject');
+      expectAssignable<types.ExpectItExecutorAsync<Promise<void>>>(rejects);
+      expectAssignable<types.ExpectItExecutorAsync<() => Promise<void>>>(
+        rejects,
+      );
+      expectAssignable<types.ExpectItExecutorAsync<AsyncIterable<number>>>(
+        rejects,
+      );
+    });
+
+    it('should accept every subject that shares the phrase and parameters', () => {
+      // function and promise assertions both own this phrase
+      const rejectsSatisfying = expectAsync.it(
+        'to reject with error satisfying',
+        'oops',
+      );
+      expectAssignable<types.ExpectItExecutorAsync<Promise<void>>>(
+        rejectsSatisfying,
+      );
+      expectAssignable<types.ExpectItExecutorAsync<() => Promise<void>>>(
+        rejectsSatisfying,
+      );
+
+      // the promise assertion alone owns the 'to reject with' alias
+      expectAssignable<types.ExpectItExecutorAsync<Promise<void>>>(
+        expectAsync.it('to reject with', 'oops'),
+      );
     });
   });
 
