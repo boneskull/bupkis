@@ -101,10 +101,10 @@ export const promiseResolveAssertion = createAsyncAssertion(
 export const functionRejectAssertion = createAsyncAssertion(
   [FunctionSchema, ['to reject', 'to be rejected']],
   async (subject) => {
-    const { error, result } = await trapAsyncFnError(subject);
-    if (error === undefined) {
+    const trapResult = await trapAsyncFnError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected function to reject, but it fulfilled with ${inspect(result)}`,
+        message: `Expected function to reject, but it fulfilled with ${inspect(trapResult.result)}`,
       };
     }
   },
@@ -125,10 +125,10 @@ export const functionRejectAssertion = createAsyncAssertion(
 export const promiseRejectAssertion = createAsyncAssertion(
   [WrappedPromiseLikeSchema, ['to reject', 'to be rejected']],
   async (subject) => {
-    const { error, result } = await trapPromiseError(subject);
-    if (error === undefined) {
+    const trapResult = await trapPromiseError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected Promise to reject, but it fulfilled with ${inspect(result)}`,
+        message: `Expected Promise to reject, but it fulfilled with ${inspect(trapResult.result)}`,
       };
     }
   },
@@ -166,12 +166,13 @@ export const functionRejectWithTypeAssertion = createAsyncAssertion(
     ConstructibleSchema,
   ],
   async (subject, ctor) => {
-    const { error, result } = await trapAsyncFnError(subject);
-    if (error === undefined) {
+    const trapResult = await trapAsyncFnError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected function to reject, but it fulfilled with ${inspect(result)}`,
+        message: `Expected function to reject, but it fulfilled with ${inspect(trapResult.result)}`,
       };
     }
+    const { error } = trapResult;
     if (!isA(error, ctor)) {
       if (isNonNullObject(error)) {
         const err = error as object;
@@ -222,12 +223,13 @@ export const promiseRejectWithTypeAssertion = createAsyncAssertion(
     ConstructibleSchema,
   ],
   async (subject, ctor) => {
-    const { error, result } = await trapPromiseError(subject);
-    if (error === undefined) {
+    const trapResult = await trapPromiseError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected Promise to reject, but it fulfilled with ${inspect(result)}`,
+        message: `Expected Promise to reject, but it fulfilled with ${inspect(trapResult.result)}`,
       };
     }
+    const { error } = trapResult;
     if (!isA(error, ctor)) {
       if (isNonNullObject(error)) {
         const err = error as object;
@@ -283,13 +285,13 @@ export const functionRejectWithErrorSatisfyingAssertion = createAsyncAssertion(
     UnknownSchema,
   ],
   async (subject, param) => {
-    const { error, result } = await trapAsyncFnError(subject);
-    if (error === undefined) {
+    const trapResult = await trapAsyncFnError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected function to reject, but it fulfilled with ${inspect(result)}`,
+        message: `Expected function to reject, but it fulfilled with ${inspect(trapResult.result)}`,
       };
     }
-
+    const { error } = trapResult;
     let schema: z.ZodType;
     if (isString(param)) {
       schema = createErrorMessageSchema(param);
@@ -343,10 +345,10 @@ export const promiseRejectWithErrorSatisfyingAssertion = createAsyncAssertion(
     UnknownSchema,
   ],
   async (subject, param) => {
-    const { error, result } = await trapPromiseError(subject);
-    if (error === undefined) {
+    const trapResult = await trapPromiseError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected Promise to reject, but it fulfilled with ${inspect(result)}`,
+        message: `Expected Promise to reject, but it fulfilled with ${inspect(trapResult.result)}`,
       };
     }
     let schema: z.ZodType;
@@ -360,7 +362,7 @@ export const promiseRejectWithErrorSatisfyingAssertion = createAsyncAssertion(
 
     return {
       schema,
-      subject: error,
+      subject: trapResult.error,
     };
   },
 );

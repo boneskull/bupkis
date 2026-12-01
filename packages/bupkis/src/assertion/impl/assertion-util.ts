@@ -24,9 +24,7 @@ export const trapAsyncFnError = async (
     const result = await fn();
     return { result };
   } catch (error) {
-    return {
-      error: error ?? new TypeError(`Function rejected with undefined: ${fn}`),
-    };
+    return { error };
   }
 };
 
@@ -44,7 +42,7 @@ export const trapPromiseError = async (
     const result = await promise;
     return { result };
   } catch (error) {
-    return { error: error ?? new TypeError('Promise rejected with undefined') };
+    return { error };
   }
 };
 
@@ -52,8 +50,6 @@ export const trapPromiseError = async (
  * Executes & traps a synchronous function that may throw, capturing any thrown
  * error and discarding the result.
  *
- * @remarks
- * Avoids throwing `undefined` for some reason.
  * @function
  * @param fn Function to execute
  * @returns Result object
@@ -63,6 +59,6 @@ export const trapError = (fn: () => unknown): TrapResult => {
     const result = fn();
     return { result };
   } catch (error) {
-    return { error: error ?? new TypeError(`Function threw undefined: ${fn}`) };
+    return { error };
   }
 };
