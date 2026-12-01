@@ -70,7 +70,7 @@ jobs:
         with:
           persist-credentials: false
       - id: pack
-        uses: ./.github/actions/pack
+        uses: $/.github/actions/pack
         with:
           paths-released: ${{ steps.paths.outputs.json }}
 
@@ -88,6 +88,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/publish
+      - uses: $/.github/actions/publish
         with:
           files: ${{ needs.pack.outputs.files }}
