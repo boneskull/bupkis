@@ -24,9 +24,9 @@ exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject wi
 }
 `;
 
-exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' {unknown}\" [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p] (with object parameter) > should throw a consistent AssertionError [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p] <snapshot> 1`] = `
+exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' / 'to reject with' {unknown}\" [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p] (with object parameter) > should throw a consistent AssertionError [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p] <snapshot> 1`] = `
 {
-  "message": "Assertion \\"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' {unknown}\\" failed:\\n- expected  - 3\\n+ actual    + 1\\n\\n- Object {\\n-   \\"message\\": \\"expected message\\",\\n- }\\n+ [Error: wrong message]",
+  "message": "Assertion \\"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' / 'to reject with' {unknown}\\" failed:\\n- expected  - 3\\n+ actual    + 1\\n\\n- Object {\\n-   \\"message\\": \\"expected message\\",\\n- }\\n+ [Error: wrong message]",
   "generatedMessage": false,
   "name": "AssertionError",
   "code": "ERR_ASSERTION",
@@ -37,13 +37,13 @@ exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject wi
     "message": "expected message"
   },
   "diff": "simple",
-  "assertionId": "function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p"
+  "assertionId": "function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p"
 }
 `;
 
-exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' {unknown}\" [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p] (with object regex parameter) > should throw a consistent AssertionError [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p] <snapshot> 1`] = `
+exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' / 'to reject with' {unknown}\" [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p] (with object regex parameter) > should throw a consistent AssertionError [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p] <snapshot> 1`] = `
 {
-  "message": "Assertion \\"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' {unknown}\\" failed:\\n- expected  - 3\\n+ actual    + 1\\n\\n- Object {\\n-   \\"message\\": \\"<string matching /expected message/>\\",\\n- }\\n+ [Error: wrong message]",
+  "message": "Assertion \\"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' / 'to reject with' {unknown}\\" failed:\\n- expected  - 3\\n+ actual    + 1\\n\\n- Object {\\n-   \\"message\\": \\"<string matching /expected message/>\\",\\n- }\\n+ [Error: wrong message]",
   "generatedMessage": false,
   "name": "AssertionError",
   "code": "ERR_ASSERTION",
@@ -54,13 +54,13 @@ exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject wi
     "message": "<string matching /expected message/>"
   },
   "diff": "simple",
-  "assertionId": "function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p"
+  "assertionId": "function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p"
 }
 `;
 
-exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' {unknown}\" [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p] (with regex parameter) > should throw a consistent AssertionError [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p] <snapshot> 1`] = `
+exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' / 'to reject with' {unknown}\" [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p] (with regex parameter) > should throw a consistent AssertionError [function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p] <snapshot> 1`] = `
 {
-  "message": "Assertion \\"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' {unknown}\\" failed:\\nInvalid input",
+  "message": "Assertion \\"{function} 'to reject with error satisfying' / 'to be rejected with error satisfying' / 'to reject with' {unknown}\\" failed:\\nInvalid input",
   "generatedMessage": false,
   "name": "AssertionError",
   "code": "ERR_ASSERTION",
@@ -68,7 +68,7 @@ exports[`Async Parametric Assertion Error Snapshots > \"{function} 'to reject wi
     "message": "wrong message"
   },
   "diff": "simple",
-  "assertionId": "function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-unknown-3s3p"
+  "assertionId": "function-to-reject-with-error-satisfying-to-be-rejected-with-error-satisfying-to-reject-with-unknown-3s3p"
 }
 `;
 

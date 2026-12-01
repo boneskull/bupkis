@@ -275,7 +275,11 @@ export const promiseRejectWithTypeAssertion = createAsyncAssertion(
 export const functionRejectWithErrorSatisfyingAssertion = createAsyncAssertion(
   [
     FunctionSchema,
-    ['to reject with error satisfying', 'to be rejected with error satisfying'],
+    [
+      'to reject with error satisfying',
+      'to be rejected with error satisfying',
+      'to reject with',
+    ],
     UnknownSchema,
   ],
   async (subject, param) => {

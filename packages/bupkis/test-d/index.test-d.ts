@@ -1178,9 +1178,11 @@ describe('Strict phrase enforcement', () => {
         rejectsSatisfying,
       );
 
-      // the promise assertion alone owns the 'to reject with' alias
-      expectAssignable<types.ExpectItExecutorAsync<Promise<void>>>(
-        expectAsync.it('to reject with', 'oops'),
+      // the short alias is shared too, so it unions both subjects as well
+      const rejectsWith = expectAsync.it('to reject with', 'oops');
+      expectAssignable<types.ExpectItExecutorAsync<Promise<void>>>(rejectsWith);
+      expectAssignable<types.ExpectItExecutorAsync<() => Promise<void>>>(
+        rejectsWith,
       );
     });
   });
