@@ -434,16 +434,37 @@ export type ExpectItFromUnion<
  * {@link ExpectItExecutor}.
  *
  * @template Parts - Assertion parts contributing this overload's arg tuple
- * @template AllAssertions - Full assertion union used to compute the subject
+ * @template AllAssertions - Full assertion union used to compute the subject.
+ *   When omitted, the subject is inferred from `Parts` alone.
  */
 export type ExpectItFunction<
   Parts extends AssertionParts,
-  AllAssertions extends AnyAssertion = AnyAssertion,
+  AllAssertions extends AnyAssertion = never,
 > = (
   ...args: MutableOrReadonly<TupleTail<SlotsFromParts<Parts>>>
-) => ExpectItExecutor<
-  SubjectUnionForPhrases<AllAssertions, LeadingPhraseFromParts<Parts>>
->;
+) => ExpectItExecutor<ExpectItSubject<Parts, AllAssertions>>;
+
+/**
+ * Resolves the subject type accepted by an `.it()` executor.
+ *
+ * With a populated `AllAssertions` union, the subject is widened across every
+ * assertion sharing a leading phrase (see {@link SubjectUnionForPhrases}). With
+ * no union (`never`, the default of {@link ExpectItFunction} and
+ * {@link ExpectItFunctionAsync}), there are no siblings to scan, so the subject
+ * is inferred from the first assertion part, as it was before the union
+ * existed. This keeps single-argument uses of those exported types working.
+ *
+ * @template Parts - Assertion parts whose first part may be the subject schema
+ * @template AllAssertions - Full assertion union, or `never` if unavailable
+ */
+export type ExpectItSubject<
+  Parts extends AssertionParts,
+  AllAssertions extends AnyAssertion,
+> = [AllAssertions] extends [never]
+  ? Parts[0] extends StandardSchemaV1<infer Input>
+    ? Input
+    : unknown
+  : SubjectUnionForPhrases<AllAssertions, LeadingPhraseFromParts<Parts>>;
 
 /**
  * Extracts the phrase literal(s) that may occupy the _leading_ phrase position
@@ -783,12 +804,10 @@ export interface ExpectItExecutorAsync<Subject> {
  */
 export type ExpectItFunctionAsync<
   Parts extends AssertionParts,
-  AllAssertions extends AnyAssertion = AnyAssertion,
+  AllAssertions extends AnyAssertion = never,
 > = (
   ...args: MutableOrReadonly<TupleTail<SlotsFromParts<Parts>>>
-) => ExpectItExecutorAsync<
-  SubjectUnionForPhrases<AllAssertions, LeadingPhraseFromParts<Parts>>
->;
+) => ExpectItExecutorAsync<ExpectItSubject<Parts, AllAssertions>>;
 
 /**
  * Properties of {@link expect}.
