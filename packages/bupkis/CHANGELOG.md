@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.1](https://github.com/boneskull/bupkis/compare/bupkis-v1.1.0...bupkis-v1.1.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **bupkis:** add 'to reject with' alias for function subjects ([9562eff](https://github.com/boneskull/bupkis/commit/9562effdfb5363beaf9c144ceb791b0f2bbec409))
+* **bupkis:** add missing phrases; abstract class support ([785a285](https://github.com/boneskull/bupkis/commit/785a285ca925368bf6b6a20d4ff3c4f37379eb4b))
+* **bupkis:** allow assertions on nullish thrown/rejected values ([51f9836](https://github.com/boneskull/bupkis/commit/51f983641b312cfc610371a2acae14ac42e0e578))
+* **deps:** update dependency obug to v2.2.1 ([#577](https://github.com/boneskull/bupkis/issues/577)) ([4c82fb0](https://github.com/boneskull/bupkis/commit/4c82fb060ebc90b5da5f61df6ed3438e6166ab20))
+* **deps:** update dependency obug to v3 ([#579](https://github.com/boneskull/bupkis/issues/579)) ([1a7a707](https://github.com/boneskull/bupkis/commit/1a7a707ce654a002a99183aab449b3d8957baf7d))
+* **deps:** update jest monorepo to v30.5.2 ([#555](https://github.com/boneskull/bupkis/issues/555)) ([ca35c6b](https://github.com/boneskull/bupkis/commit/ca35c6bfde4a7d58531edd2f656ae0395848e7e8))
+
 ## [1.1.0](https://github.com/boneskull/bupkis/compare/bupkis-v1.0.0...bupkis-v1.1.0) (2026-08-04)
 
 
