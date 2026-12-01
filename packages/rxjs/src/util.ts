@@ -20,10 +20,19 @@ interface CollectResult<T> {
   completed: boolean;
 
   /**
-   * The error emitted by the Observable, if any. `undefined` if the Observable
-   * completed successfully or is still pending.
+   * The error emitted by the Observable, if any.
+   *
+   * Observables may legitimately error with `undefined` or `null`, so this
+   * value alone cannot tell you whether an error occurred; check
+   * {@link CollectResult.errored} instead.
    */
   error: unknown;
+
+  /**
+   * Whether the Observable errored (called the `error` callback), regardless of
+   * the value it errored with.
+   */
+  errored: boolean;
 
   /**
    * All values emitted by the Observable before completion or error.
@@ -53,14 +62,14 @@ interface CollectResult<T> {
  * // Successful completion
  * const result = await collectObservable(of(1, 2, 3));
  * console.log(result);
- * // { completed: true, error: undefined, values: [1, 2, 3] }
+ * // { completed: true, errored: false, error: undefined, values: [1, 2, 3] }
  *
  * // Error case
  * const errorResult = await collectObservable(
  *   throwError(() => new Error('oops')),
  * );
  * console.log(errorResult);
- * // { completed: false, error: Error('oops'), values: [] }
+ * // { completed: false, errored: true, error: Error('oops'), values: [] }
  * ```
  *
  * @template T - The type of values emitted by the Observable
@@ -74,16 +83,18 @@ export const collectObservable = <T>(
   new Promise((resolve) => {
     const values: T[] = [];
     let completed = false;
+    let errored = false;
     let error: unknown;
 
     observable.subscribe({
       complete() {
         completed = true;
-        resolve({ completed, error, values });
+        resolve({ completed, error, errored, values });
       },
       error(err: unknown) {
+        errored = true;
         error = err;
-        resolve({ completed, error, values });
+        resolve({ completed, error, errored, values });
       },
       next(value) {
         values.push(value);

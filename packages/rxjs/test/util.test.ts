@@ -38,6 +38,30 @@ describe('@bupkis/rxjs', () => {
         expect(result.error, 'to be', testError);
       });
 
+      it('should report errored for Observables that error with nullish values', async () => {
+        const nullResult = await collectObservable(throwError(() => null));
+        const undefinedResult = await collectObservable(
+          throwError(() => undefined),
+        );
+
+        expect(nullResult, 'to satisfy', {
+          completed: false,
+          error: null,
+          errored: true,
+        });
+        expect(undefinedResult, 'to satisfy', {
+          completed: false,
+          error: undefined,
+          errored: true,
+        });
+      });
+
+      it('should report not errored for completed Observables', async () => {
+        const result = await collectObservable(of(1));
+
+        expect(result.errored, 'to be false');
+      });
+
       it('should collect values emitted before error', async () => {
         const subject = new Subject<number>();
         const resultPromise = collectObservable(subject);

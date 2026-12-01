@@ -1,4 +1,4 @@
-import { expectAsync } from 'bupkis';
+import { AssertionError, expectAsync } from 'bupkis';
 import { describe, it } from 'node:test';
 import { EMPTY, of, throwError } from 'rxjs';
 
@@ -417,6 +417,70 @@ describe('@bupkis/rxjs', () => {
           'to reject',
         );
       });
+    });
+
+    // `null` and `undefined` are legitimate error values; they must not be
+    // confused with "the Observable did not error".
+    describe('nullish errors', () => {
+      const nullishErrors = [
+        ['null', () => throwError(() => null)],
+        ['undefined', () => throwError(() => undefined)],
+      ] as const;
+
+      for (const [name, makeObservable] of nullishErrors) {
+        describe(`when the Observable errors with ${name}`, () => {
+          it('should pass "to emit error"', async () => {
+            await e(makeObservable(), 'to emit error');
+          });
+
+          it('should pass "to emit error" with a matching message', async () => {
+            await e(makeObservable(), 'to emit error', name);
+          });
+
+          it('should fail "to emit error" with a different message', async () => {
+            await expectAsync(
+              async () => await e(makeObservable(), 'to emit error', 'oops'),
+              'to reject with an',
+              AssertionError,
+            );
+          });
+
+          it('should fail "to emit error satisfying" an object spec without crashing', async () => {
+            await expectAsync(
+              async () =>
+                await e(makeObservable(), 'to emit error satisfying', {
+                  message: 'oops',
+                }),
+              'to reject with an',
+              AssertionError,
+            );
+          });
+
+          it('should fail "to complete"', async () => {
+            await expectAsync(
+              async () => await e(makeObservable(), 'to complete'),
+              'to reject with an',
+              AssertionError,
+            );
+          });
+
+          it('should fail "to emit values"', async () => {
+            await expectAsync(
+              async () => await e(makeObservable(), 'to emit values', []),
+              'to reject with an',
+              AssertionError,
+            );
+          });
+
+          it('should fail "to be empty"', async () => {
+            await expectAsync(
+              async () => await e(makeObservable(), 'to be empty'),
+              'to reject with an',
+              AssertionError,
+            );
+          });
+        });
+      }
     });
   });
 });
