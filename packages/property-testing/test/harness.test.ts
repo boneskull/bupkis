@@ -464,7 +464,12 @@ describe('harness', () => {
   describe('expectUsingAsync()', () => {
     // Create async test assertion
     const resolvesToEvenAssertion = createAsyncAssertion(
-      [z.promise(z.number()), 'to resolve to even'],
+      // `z.promise(z.number())` triggers TS2589 (excessive type depth) as of
+      // zod 4.6.6; a custom schema keeps the same runtime check and typing.
+      [
+        z.custom<Promise<number>>((value) => value instanceof Promise),
+        'to resolve to even',
+      ],
       async (promise) => {
         const n = await promise;
         return n % 2 === 0;
