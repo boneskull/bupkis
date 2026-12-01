@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/property-testing-v1.0.1...@bupkis/property-testing-v1.0.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency zod to v4.6.6 [security] ([cf6f852](https://github.com/boneskull/bupkis/commit/cf6f852e2ce6da11341adc1a8393bad9ecaa6e05))
+* **property-testing:** deny ability to provide a builder function for randomType ([7bfef6d](https://github.com/boneskull/bupkis/commit/7bfef6d25f84129da3c5980433fb56abbbc41563))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * bupkis bumped from >=0.15.0 to >=1.1.1
+
 ## [1.0.1](https://github.com/boneskull/bupkis/compare/@bupkis/property-testing-v1.0.0...@bupkis/property-testing-v1.0.1) (2026-08-04)
 
 

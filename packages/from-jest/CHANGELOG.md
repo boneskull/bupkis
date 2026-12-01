@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/boneskull/bupkis/compare/@bupkis/from-jest-v1.0.0...@bupkis/from-jest-v1.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update jest monorepo to v30.5.2 ([#555](https://github.com/boneskull/bupkis/issues/555)) ([ca35c6b](https://github.com/boneskull/bupkis/commit/ca35c6bfde4a7d58531edd2f656ae0395848e7e8))
+* **from-jest:** update engines ([55a0927](https://github.com/boneskull/bupkis/commit/55a0927df702a993fc2271ef6c2dacafe26524f6))
+
 ## [1.0.0](https://github.com/boneskull/bupkis/compare/@bupkis/from-jest-v0.3.3...@bupkis/from-jest-v1.0.0) (2026-07-10)
 
 
