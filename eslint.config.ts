@@ -129,7 +129,7 @@ export default defineConfig(
       '@zod/require-brand-type-parameter': 'error',
       '@zod/require-error-message': 'off', // too noisy
       '@zod/require-schema-suffix': 'off', // not our convention
-      '@zod/schema-error-property-style': 'error',
+      '@zod/schema-error-property-style': 'off', // unclear benefit
 
       'arrow-body-style': ['error', 'as-needed'],
       curly: 'error',
