@@ -30,12 +30,7 @@ import {
 } from 'bupkis';
 import type { AssertionError as NodeAssertionError } from 'node:assert';
 import { describe, it } from 'node:test';
-import {
-  expectAssignable,
-  expectError,
-  expectNotAssignable,
-  expectType,
-} from 'tsd';
+import { expectAssignable, expectError, expectType } from 'tsd';
 
 describe('expect', () => {
   it('should be a function', () => {
@@ -455,13 +450,29 @@ describe('Function Assertions', () => {
     expectType<void>(expect('hello', 'not to be a function'));
   });
 
-  it('should support "to throw" assertion', () => {
-    expectType<void>(
-      expect(() => {
-        throw new Error('test');
-      }, 'to throw'),
-    );
-    expectType<void>(expect(() => {}, 'not to throw'));
+  describe('to throw', () => {
+    it('should support "to throw" assertion', () => {
+      expectType<void>(
+        expect(() => {
+          throw new Error('test');
+        }, 'to throw'),
+      );
+      expectType<void>(expect(() => {}, 'not to throw'));
+    });
+
+    it('should allow throwing nullish values', () => {
+      expectType<void>(
+        expect(() => {
+          throw null;
+        }, 'to throw'),
+      );
+      expectType<void>(
+        expect(() => {
+          throw undefined;
+        }, 'to throw'),
+      );
+      expectType<void>(expect(() => {}, 'not to throw'));
+    });
   });
 
   it('should support "to throw a" assertion', () => {
@@ -820,13 +831,20 @@ describe('Promise Assertions (Async)', () => {
     );
   });
 
-  it('should support "to reject" assertion', () => {
-    expectType<Promise<void>>(
-      expectAsync(Promise.reject(new Error('error')), 'to reject'),
-    );
-    expectType<Promise<void>>(
-      expectAsync(Promise.resolve(42), 'not to reject'),
-    );
+  describe('to reject', () => {
+    it('should support "to reject" assertion', () => {
+      expectType<Promise<void>>(
+        expectAsync(Promise.reject(new Error('error')), 'to reject'),
+      );
+      expectType<Promise<void>>(
+        expectAsync(Promise.resolve(42), 'not to reject'),
+      );
+    });
+
+    it('should allow rejecting nullish values', () => {
+      expectType<Promise<void>>(expectAsync(Promise.reject(null), 'to reject'));
+      expectType<Promise<void>>(expectAsync(Promise.reject(), 'to reject'));
+    });
   });
 
   it('should support "to reject with a" assertion', () => {
@@ -846,10 +864,29 @@ describe('Promise Assertions (Async)', () => {
     );
   });
 
-  it('should support "to reject with error satisfying" assertion', () => {
-    expectType<Promise<void>>(
-      expectAsync(Promise.reject(new Error('test')), 'to reject with', 'test'),
-    );
+  describe('to reject with', () => {
+    it('should support "to reject with error satisfying" assertion', () => {
+      expectType<Promise<void>>(
+        expectAsync(
+          Promise.reject(new Error('test')),
+          'to reject with',
+          'test',
+        ),
+      );
+    });
+
+    it('should allow rejecting nullish values', () => {
+      expectType<Promise<void>>(
+        expectAsync(Promise.reject(null), 'to reject with', null),
+      );
+      expectType<Promise<void>>(
+        expectAsync(Promise.reject(), 'to reject with', undefined),
+      );
+    });
+
+    it('should demand the third parameter', () => {
+      expectError(expectAsync(Promise.reject(), 'to reject with'));
+    });
   });
 
   it('should support "to resolve with value satisfying" assertion', () => {

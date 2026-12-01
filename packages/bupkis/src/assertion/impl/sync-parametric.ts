@@ -645,10 +645,10 @@ export const deepEqualAssertion = createAssertion(
 export const functionThrowsAssertion = createAssertion(
   [FunctionSchema, 'to throw'],
   (subject) => {
-    const { error, result } = trapError(subject);
-    if (error === undefined) {
+    const trapResult = trapError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected function to throw, but it fulfilled with ${inspect(result)}`,
+        message: `Expected function to throw, but it returned ${inspect(trapResult.result)}`,
       };
     }
   },
@@ -681,12 +681,13 @@ export const functionThrowsAssertion = createAssertion(
 export const functionThrowsTypeAssertion = createAssertion(
   [FunctionSchema, ['to throw a', 'to throw an'], ConstructibleSchema],
   (subject, ctor) => {
-    const { error, result } = trapError(subject);
-    if (error === undefined) {
+    const trapResult = trapError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected function to throw, but fulfilled with ${inspect(result)}`,
+        message: `Expected function to throw, but it returned ${inspect(trapResult.result)}`,
       };
     }
+    const { error } = trapResult;
     if (!isA(error, ctor)) {
       if (isNonNullObject(error)) {
         const err = error as object;
@@ -740,12 +741,13 @@ export const functionThrowsTypeAssertion = createAssertion(
 export const functionThrowsSatisfyingAssertion = createAssertion(
   [FunctionSchema, ['to throw', 'to throw error satisfying'], UnknownSchema],
   (subject, param) => {
-    const { error } = trapError(subject);
-    if (error === undefined) {
+    const trapResult = trapError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: 'Expected function to throw, but it did not',
+        message: `Expected function to throw, but it returned ${inspect(trapResult.result)}`,
       };
     }
+    const { error } = trapResult;
 
     if (isString(param)) {
       return {
@@ -802,12 +804,13 @@ export const functionThrowsTypeSatisfyingAssertion = createAssertion(
     UnknownSchema,
   ],
   (subject, ctor, param) => {
-    const { error, result } = trapError(subject);
-    if (error === undefined) {
+    const trapResult = trapError(subject);
+    if (!('error' in trapResult)) {
       return {
-        message: `Expected function to throw, but it fulfilled with ${inspect(result)}`,
+        message: `Expected function to throw, but it returned ${inspect(trapResult.result)}`,
       };
     }
+    const { error } = trapResult;
     if (!isA(error, ctor)) {
       return {
         message: isError(error)
@@ -826,7 +829,9 @@ export const functionThrowsTypeSatisfyingAssertion = createAssertion(
 
     return {
       schema,
-      subject: error,
+      // w/o this cast, tseslint thinks error is "any" and complains. it's not;
+      // it's unknown.
+      subject: error as unknown,
     };
   },
 );
