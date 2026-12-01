@@ -407,7 +407,7 @@ export type ExpectIt<
 /**
  * Distributive helper for {@link ExpectIt}: distributes over `Current`
  * (per-assertion overload generation) while retaining the full `All` union
- * separately so {@link SubjectUnionForPhrases} can scan every sibling assertion
+ * separately so {@link SubjectUnionForOverlap} can scan every sibling assertion
  * regardless of which distributed member is currently being visited.
  *
  * Not intended for direct consumption; use {@link ExpectIt} instead.
@@ -448,11 +448,12 @@ export type ExpectItFunction<
  * Resolves the subject type accepted by an `.it()` executor.
  *
  * With a populated `AllAssertions` union, the subject is widened across every
- * assertion sharing a leading phrase (see {@link SubjectUnionForPhrases}). With
- * no union (`never`, the default of {@link ExpectItFunction} and
- * {@link ExpectItFunctionAsync}), there are no siblings to scan, so the subject
- * is inferred from the first assertion part, as it was before the union
- * existed. This keeps single-argument uses of those exported types working.
+ * assertion that shares a phrase _and_ takes overlapping parameters (see
+ * {@link SubjectUnionForOverlap}). With no union (`never`, the default of
+ * {@link ExpectItFunction} and {@link ExpectItFunctionAsync}), there are no
+ * siblings to scan, so the subject is inferred from the first assertion part,
+ * as it was before the union existed. This keeps single-argument uses of those
+ * exported types working.
  *
  * @template Parts - Assertion parts whose first part may be the subject schema
  * @template AllAssertions - Full assertion union, or `never` if unavailable
@@ -464,7 +465,7 @@ export type ExpectItSubject<
   ? Parts[0] extends StandardSchemaV1<infer Input>
     ? Input
     : unknown
-  : SubjectUnionForPhrases<AllAssertions, LeadingPhraseFromParts<Parts>>;
+  : SubjectUnionForOverlap<AllAssertions, Parts>;
 
 /**
  * Extracts the phrase literal(s) that may occupy the _leading_ phrase position
@@ -527,7 +528,7 @@ export type PhraseSuggestions<Assertion extends AnyAssertion> =
 
 /**
  * Union of subject-input types drawn from every assertion in `AllAssertions`
- * whose leading phrase overlaps with `Phrases`.
+ * that share a leading phrase with `Parts` _and_ take overlapping parameters.
  *
  * When two assertions share a leading phrase (for example
  * `functionResolveAssertion` and `promiseResolveAssertion` both accept `'to
@@ -535,21 +536,38 @@ export type PhraseSuggestions<Assertion extends AnyAssertion> =
  * matches the actual subject shape. This type mirrors that reality at the type
  * level by widening the subject to a union of every possible input.
  *
+ * A shared phrase alone is not enough: the numeric and string assertions both
+ * own `'to be greater than'`, but `.it('to be greater than', 5)` can only ever
+ * be satisfied by the numeric one. Siblings whose parameters cannot overlap
+ * with those of `Parts` are therefore excluded.
+ *
+ * This works per overload rather than per call, so an assertion with several
+ * aliases still matches siblings that share any one of them. Narrowing by the
+ * alias actually typed would need a signature generic over the call's
+ * arguments, which breaks inference when `.it()` is nested inline in another
+ * call's arguments (e.g. `expect(x, 'to satisfy', { a: expect.it(...) })`).
+ *
  * @template AllAssertions - Full assertion union to scan
- * @template Phrases - Leading phrase literal(s) contributed by the current
- *   assertion (typically `LeadingPhraseFromParts<CurrentParts>`)
+ * @template Parts - Parts of the assertion whose overload is being typed
  */
-export type SubjectUnionForPhrases<
+export type SubjectUnionForOverlap<
   AllAssertions extends AnyAssertion,
-  Phrases extends string,
+  Parts extends AssertionParts,
 > =
   AllAssertions extends InvariantOf<infer U extends AnyAssertion>
     ? U['parts'] extends AssertionParts
-      ? [LeadingPhraseFromParts<U['parts']> & Phrases] extends [never]
+      ? [
+          LeadingPhraseFromParts<Parts> & LeadingPhraseFromParts<U['parts']>,
+        ] extends [never]
         ? never
-        : U['parts'][0] extends StandardSchemaV1<infer Input>
-          ? Input
-          : unknown
+        : ParamsOverlap<
+              ExpectItParams<Parts>,
+              ExpectItParams<U['parts']>
+            > extends true
+          ? U['parts'][0] extends StandardSchemaV1<infer Input>
+            ? Input
+            : unknown
+          : never
       : never
     : never;
 
@@ -573,6 +591,28 @@ type AssertValidChain<Args extends unknown[], Assertion extends AnyAssertion> =
     : [AssertionChainToWidestType<Args, Assertion>] extends [never]
       ? { [InvalidAssertionChain]: 'Impossible assertion' }
       : unknown;
+
+/**
+ * The parameters an `.it()` call takes after its leading phrase.
+ *
+ * @template Parts - Assertion parts to derive the parameters from
+ */
+type ExpectItParams<Parts extends AssertionParts> = TupleTail<
+  TupleTail<SlotsFromParts<Parts>>
+>;
+
+/**
+ * Whether two parameter tuples could both accept some call: one is assignable
+ * to the other, in either direction. Mutual non-assignability (`[number]` vs
+ * `[string]`) means no single call satisfies both.
+ *
+ * @template A - First parameter tuple
+ * @template B - Second parameter tuple
+ */
+type ParamsOverlap<
+  A extends readonly unknown[],
+  B extends readonly unknown[],
+> = [A] extends [B] ? true : [B] extends [A] ? true : false;
 
 /**
  * Converts a single {@link AssertionPart} into the phrase literals it
@@ -648,7 +688,7 @@ export type ExpectItAsync<
 /**
  * Distributive helper for {@link ExpectItAsync}: distributes over `Current`
  * (per-assertion overload generation) while retaining the full `All` union
- * separately so {@link SubjectUnionForPhrases} can scan every sibling async
+ * separately so {@link SubjectUnionForOverlap} can scan every sibling async
  * assertion regardless of which distributed member is currently being visited.
  *
  * Not intended for direct consumption; use {@link ExpectItAsync} instead.
