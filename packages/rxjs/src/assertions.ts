@@ -40,7 +40,7 @@ const toCompleteAssertion = createAsyncAssertion(
     const result = await collectObservable(observable);
 
     if (!result.completed) {
-      if (result.error !== undefined) {
+      if (result.errored) {
         return {
           actual: result.error,
           expected: 'completion',
@@ -78,7 +78,7 @@ const toEmitErrorAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>) => {
     const result = await collectObservable(observable);
 
-    if (result.error === undefined) {
+    if (!result.errored) {
       if (result.completed) {
         return {
           actual: 'completed successfully',
@@ -130,7 +130,7 @@ const toEmitErrorWithMessageAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, expected: RegExp | string) => {
     const result = await collectObservable(observable);
 
-    if (result.error === undefined) {
+    if (!result.errored) {
       if (result.completed) {
         return {
           actual: 'completed successfully',
@@ -200,7 +200,7 @@ const toEmitErrorSatisfyingAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, spec: unknown) => {
     const result = await collectObservable(observable);
 
-    if (result.error === undefined) {
+    if (!result.errored) {
       if (result.completed) {
         return {
           actual: 'completed successfully',
@@ -215,6 +215,12 @@ const toEmitErrorSatisfyingAssertion = createAsyncAssertion(
 
     // Partial object match
     if (spec !== null && typeof spec === 'object') {
+      // `null` and `undefined` errors have no properties to compare against.
+      if (result.error === null || result.error === undefined) {
+        return {
+          message: `Expected error to satisfy ${inspect(spec)}, but got ${inspect(result.error)}`,
+        };
+      }
       const error = result.error as Record<string, unknown>;
       const specObj = spec as Record<string, unknown>;
 
@@ -276,7 +282,7 @@ const toEmitValuesAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, expected: unknown[]) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: `values ${inspect(expected)}`,
@@ -322,7 +328,7 @@ const toEmitTimesAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, expected: number) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: `${expected} emission(s)`,
@@ -363,7 +369,7 @@ const toEmitOnceAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: '1 emission',
@@ -404,7 +410,7 @@ const toEmitTwiceAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: '2 emissions',
@@ -445,7 +451,7 @@ const toEmitThriceAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: '3 emissions',
@@ -489,7 +495,7 @@ const toBeEmptyAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: 'empty Observable',
@@ -538,7 +544,7 @@ const toCompleteWithValueAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, expected: unknown) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: `completion with value ${inspect(expected)}`,
@@ -595,7 +601,7 @@ const toCompleteWithValuesAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, expected: unknown[]) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: `completion with values ${inspect(expected)}`,
@@ -644,7 +650,7 @@ const toCompleteWithValueSatisfyingAssertion = createAsyncAssertion(
   async (observable: Observable<unknown>, spec: unknown) => {
     const result = await collectObservable(observable);
 
-    if (result.error !== undefined) {
+    if (result.errored) {
       return {
         actual: result.error,
         expected: `completion with value satisfying ${inspect(spec)}`,
