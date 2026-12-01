@@ -22,6 +22,7 @@ import {
   type InvalidMetadataError,
   type InvalidObjectSchemaError,
   type SatisfactionError,
+  type types,
   type UnexpectedAsyncError,
   type UnknownAssertionError,
   type UseFn,
@@ -1131,6 +1132,39 @@ describe('Strict phrase enforcement', () => {
 
     it('should reject async phrases', () => {
       expectError(expect.it('to resolve'));
+    });
+  });
+
+  // `ExpectItFunction` and `ExpectItFunctionAsync` are public via `types`; the
+  // assertion-union argument was added later and must stay optional without
+  // changing what existing single-argument callers get.
+  describe('ExpectItFunction without an assertion union', () => {
+    it('should infer the executor subject from the first part', () => {
+      expectType<types.ExpectItExecutor<string>>(
+        {} as ReturnType<types.ExpectItFunction<[z.ZodString, 'to check']>>,
+      );
+    });
+
+    it('should fall back to an unknown subject for phrase-first parts', () => {
+      expectType<types.ExpectItExecutor<unknown>>(
+        {} as ReturnType<types.ExpectItFunction<['to check']>>,
+      );
+    });
+  });
+
+  describe('ExpectItFunctionAsync without an assertion union', () => {
+    it('should infer the executor subject from the first part', () => {
+      expectType<types.ExpectItExecutorAsync<string>>(
+        {} as ReturnType<
+          types.ExpectItFunctionAsync<[z.ZodString, 'to check']>
+        >,
+      );
+    });
+
+    it('should fall back to an unknown subject for phrase-first parts', () => {
+      expectType<types.ExpectItExecutorAsync<unknown>>(
+        {} as ReturnType<types.ExpectItFunctionAsync<['to check']>>,
+      );
     });
   });
 });
