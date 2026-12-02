@@ -138,6 +138,64 @@ describe('@bupkis/rxjs', () => {
           'to reject',
         );
       });
+
+      // Non-object specs must be matched via valueToSchema, not silently ignored.
+      describe('non-object specs', () => {
+        it('should fail when a string spec does not match the error', async () => {
+          await expectAsync(
+            async () =>
+              await e(
+                throwError(() => new Error('boom')),
+                'to emit error satisfying',
+                'oops',
+              ),
+            'to reject with an',
+            AssertionError,
+          );
+        });
+
+        it('should fail when a number spec does not match the error', async () => {
+          await expectAsync(
+            async () =>
+              await e(
+                throwError(() => new Error('boom')),
+                'to emit error satisfying',
+                42,
+              ),
+            'to reject with an',
+            AssertionError,
+          );
+        });
+
+        it('should fail when a null spec does not match a non-null error', async () => {
+          await expectAsync(
+            async () =>
+              await e(
+                throwError(() => new Error('boom')),
+                'to emit error satisfying',
+                null,
+              ),
+            'to reject with an',
+            AssertionError,
+          );
+        });
+
+        it('should pass when a null spec matches a null error', async () => {
+          await e(throwError(() => null), 'to emit error satisfying', null);
+        });
+
+        it('should pass when a string spec matches a string error', async () => {
+          await e(
+            throwError(() => 'oops'),
+            'to emit error satisfying',
+            'oops',
+          );
+        });
+
+        it('should pass when a number spec matches a number error', async () => {
+          await e(throwError(() => 42), 'to emit error satisfying', 42);
+        });
+      });
     });
 
     describe('to emit values', () => {
@@ -416,6 +474,44 @@ describe('@bupkis/rxjs', () => {
             ),
           'to reject',
         );
+      });
+
+      // Non-object specs must be matched via valueToSchema, not silently ignored.
+      describe('non-object specs', () => {
+        it('should fail when a number spec does not match the last value', async () => {
+          await expectAsync(
+            async () =>
+              await e(of(1), 'to complete with value satisfying', 999),
+            'to reject with an',
+            AssertionError,
+          );
+        });
+
+        it('should pass when a number spec matches the last value', async () => {
+          await e(of(1, 2, 42), 'to complete with value satisfying', 42);
+        });
+
+        it('should fail when a string spec does not match the last value', async () => {
+          await expectAsync(
+            async () =>
+              await e(of('foo'), 'to complete with value satisfying', 'bar'),
+            'to reject with an',
+            AssertionError,
+          );
+        });
+
+        it('should pass when a null spec matches a null last value', async () => {
+          await e(of(null), 'to complete with value satisfying', null);
+        });
+
+        it('should fail when a null spec does not match a non-null last value', async () => {
+          await expectAsync(
+            async () =>
+              await e(of(1), 'to complete with value satisfying', null),
+            'to reject with an',
+            AssertionError,
+          );
+        });
       });
     });
 
