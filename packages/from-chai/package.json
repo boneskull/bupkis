@@ -1,6 +1,6 @@
 {
   "name": "@bupkis/from-chai",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "type": "module",
   "description": "Migrate Chai assertions to bupkis",
   "repository": {
@@ -49,7 +49,7 @@
   },
   "dependencies": {
     "@boneskull/bargs": "4.1.0",
-    "@bupkis/codemod-core": "^1.0.0",
+    "@bupkis/codemod-core": "^1.0.2",
     "ts-morph": "^28.0.0"
   },
   "devDependencies": {

@@ -1,13 +1,13 @@
 {
-  "packages/bupkis": "1.1.1",
-  "packages/codemod-core": "1.0.0",
-  "packages/events": "1.0.0",
-  "packages/from-assert": "1.0.0",
-  "packages/from-chai": "1.0.0",
-  "packages/from-jest": "1.0.1",
-  "packages/http": "1.0.0",
-  "packages/msw": "1.0.0",
+  "packages/bupkis": "1.0.2",
+  "packages/codemod-core": "1.0.2",
+  "packages/events": "1.0.2",
+  "packages/from-assert": "1.0.2",
+  "packages/from-chai": "1.0.2",
+  "packages/from-jest": "1.0.2",
+  "packages/http": "1.0.2",
+  "packages/msw": "1.0.2",
   "packages/property-testing": "1.0.2",
-  "packages/rxjs": "1.0.1",
-  "packages/sinon": "1.0.0"
+  "packages/rxjs": "1.0.2",
+  "packages/sinon": "1.0.2"
 }

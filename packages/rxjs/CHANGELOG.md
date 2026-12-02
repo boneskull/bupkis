@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/rxjs-v1.0.1...@bupkis/rxjs-v1.0.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **from-jest:** force release (redux) ([41f8a2d](https://github.com/boneskull/bupkis/commit/41f8a2df54000f85d93d622b03398ba0001c3c13))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * bupkis bumped from >=0.15.0 to >=1.0.2
+
 ## [1.0.1](https://github.com/boneskull/bupkis/compare/@bupkis/rxjs-v1.0.0...@bupkis/rxjs-v1.0.1) (2026-12-01)
 
 
