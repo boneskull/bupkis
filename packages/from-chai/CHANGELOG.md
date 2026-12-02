@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/from-chai-v1.0.0...@bupkis/from-chai-v1.0.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **from-jest:** force release (redux) ([41f8a2d](https://github.com/boneskull/bupkis/commit/41f8a2df54000f85d93d622b03398ba0001c3c13))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @bupkis/codemod-core bumped from ^1.0.0 to ^1.0.2
+
 ## [1.0.0](https://github.com/boneskull/bupkis/compare/@bupkis/from-chai-v0.1.3...@bupkis/from-chai-v1.0.0) (2026-07-10)
 
 

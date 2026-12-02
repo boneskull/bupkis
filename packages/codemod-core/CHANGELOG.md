@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/codemod-core-v1.0.0...@bupkis/codemod-core-v1.0.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **from-jest:** force release (redux) ([41f8a2d](https://github.com/boneskull/bupkis/commit/41f8a2df54000f85d93d622b03398ba0001c3c13))
+
 ## [1.0.0](https://github.com/boneskull/bupkis/compare/@bupkis/codemod-core-v0.1.2...@bupkis/codemod-core-v1.0.0) (2026-07-10)
 
 

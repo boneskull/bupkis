@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/boneskull/bupkis/compare/bupkis-v1.1.1...bupkis-v1.0.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **from-jest:** force release (redux) ([41f8a2d](https://github.com/boneskull/bupkis/commit/41f8a2df54000f85d93d622b03398ba0001c3c13))
+
 ## [1.1.1](https://github.com/boneskull/bupkis/compare/bupkis-v1.1.0...bupkis-v1.1.1) (2026-12-01)
 
 
