@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/property-testing-v1.0.2...@bupkis/property-testing-v1.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency zod to v4.6.7 ([95c84f0](https://github.com/boneskull/bupkis/commit/95c84f00a69d7f38a5cf5704ab511596d1d98fd0))
+* **from-jest:** force release (redux) ([41f8a2d](https://github.com/boneskull/bupkis/commit/41f8a2df54000f85d93d622b03398ba0001c3c13))
+
 ## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/property-testing-v1.0.2...@bupkis/property-testing-v1.0.2) (2026-12-02)
 
 
