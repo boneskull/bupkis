@@ -177,9 +177,9 @@ await expectAsync(
 );
 ```
 
-### {Observable} to emit error satisfying {object}
+### {Observable} to emit error satisfying {any}
 
-Asserts that an Observable errors with an error object satisfying a partial specification.
+Asserts that an Observable errors with a value satisfying the given specification. Object specs use partial property matching; non-object specs (string, number, `null`, etc.) use `'to satisfy'` semantics via `valueToSchema()`.
 
 **Success**:
 
@@ -195,6 +195,12 @@ await expectAsync(
   'to emit error satisfying',
   { name: 'TypeError', message: 'type error' },
 );
+
+await expectAsync(
+  throwError(() => null),
+  'to emit error satisfying',
+  null,
+);
 ```
 
 **Failure**:
@@ -206,6 +212,13 @@ await expectAsync(
   { name: 'TypeError' },
 );
 // AssertionError: Expected error to satisfy spec, but name did not match: expected Error, got TypeError
+
+await expectAsync(
+  throwError(() => new Error('boom')),
+  'to emit error satisfying',
+  'oops',
+);
+// AssertionError: … (non-object specs are no longer ignored)
 ```
 
 **Negation**:
@@ -405,9 +418,9 @@ await expectAsync(of(1, 2, 3), 'to complete with values', [1, 2]);
 await expectAsync(of(1, 2, 3), 'not to complete with values', [3, 2, 1]);
 ```
 
-### {Observable} to complete with value satisfying {object}
+### {Observable} to complete with value satisfying {any}
 
-Asserts that an Observable completes and its last emitted value satisfies a partial specification (all specified properties match).
+Asserts that an Observable completes and its last emitted value satisfies the given specification. Object specs use partial property matching; non-object specs use `'to satisfy'` semantics via `valueToSchema()`.
 
 **Success**:
 
@@ -423,6 +436,8 @@ await expectAsync(
   'to complete with value satisfying',
   { a: 1, b: 2 },
 );
+
+await expectAsync(of(1, 2, 42), 'to complete with value satisfying', 42);
 ```
 
 **Failure**:
@@ -434,6 +449,9 @@ await expectAsync(
   { status: 'done' },
 );
 // AssertionError: Expected last value to satisfy spec, but status did not match: expected done, got pending
+
+await expectAsync(of(1), 'to complete with value satisfying', 999);
+// AssertionError: … (non-object specs are no longer ignored)
 
 await expectAsync(EMPTY, 'to complete with value satisfying', { any: 'spec' });
 // AssertionError: Expected Observable to emit at least one value, but it completed without emitting
