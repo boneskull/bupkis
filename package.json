@@ -91,7 +91,7 @@
     "zshy": "0.8.1"
   },
   "overrides": {
-    "conventional-commits-parser": "7.1.4"
+    "conventional-commits-parser": "7.1.5"
   },
   "knip": {
     "ignoreDependencies": [
