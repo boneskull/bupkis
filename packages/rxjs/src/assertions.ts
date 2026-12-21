@@ -10,6 +10,10 @@
 import type { Observable } from 'rxjs';
 
 import { createAsyncAssertion, schema } from 'bupkis';
+import {
+  valueToSchema,
+  valueToSchemaOptionsForSatisfies,
+} from 'bupkis/util';
 import { inspect } from 'node:util';
 
 import { ObservableSchema } from './schema.js';
@@ -174,8 +178,10 @@ const toEmitErrorWithMessageAssertion = createAsyncAssertion(
 /**
  * Asserts that an Observable emits an error satisfying the given specification.
  *
- * The specification is a partial object that the error must match. All
- * properties in the spec must be present on the error with matching values.
+ * Object specs use partial property matching (all listed properties must match
+ * via `Object.is`). Non-object specs (string, number, `null`, etc.) are matched
+ * via `valueToSchema()` / `'to satisfy'` semantics, consistent with `'to
+ * throw'`.
  *
  * @example
  *
@@ -192,6 +198,12 @@ const toEmitErrorWithMessageAssertion = createAsyncAssertion(
  *   throwError(() => new Error('oops')),
  *   'to emit error satisfying',
  *   { message: 'oops' },
+ * ); // passes
+ *
+ * await expectAsync(
+ *   throwError(() => null),
+ *   'to emit error satisfying',
+ *   null,
  * ); // passes
  * ```
  */
@@ -213,7 +225,8 @@ const toEmitErrorSatisfyingAssertion = createAsyncAssertion(
       };
     }
 
-    // Partial object match
+    // Partial object match for non-null objects; otherwise 'to satisfy' via
+    // valueToSchema (mirrors core 'to throw' for non-object specs).
     if (spec !== null && typeof spec === 'object') {
       // `null` and `undefined` errors have no properties to compare against.
       if (result.error === null || result.error === undefined) {
@@ -233,6 +246,11 @@ const toEmitErrorSatisfyingAssertion = createAsyncAssertion(
           };
         }
       }
+    } else {
+      return {
+        schema: valueToSchema(spec, valueToSchemaOptionsForSatisfies),
+        subject: result.error,
+      };
     }
   },
 );
@@ -629,9 +647,9 @@ const toCompleteWithValuesAssertion = createAsyncAssertion(
  * Asserts that an Observable completes with a final value satisfying the given
  * specification.
  *
- * Checks that the last emitted value before completion partially matches the
- * expected specification object. All properties in the spec must be present on
- * the value with matching values.
+ * Object specs use partial property matching on the last emitted value. Non-
+ * object specs (string, number, `null`, etc.) are matched via `valueToSchema()`
+ * / `'to satisfy'` semantics.
  *
  * @example
  *
@@ -643,6 +661,8 @@ const toCompleteWithValuesAssertion = createAsyncAssertion(
  *   'to complete with value satisfying',
  *   { status: 'done' },
  * ); // passes
+ *
+ * await expectAsync(of(1, 2, 42), 'to complete with value satisfying', 42); // passes
  * ```
  */
 const toCompleteWithValueSatisfyingAssertion = createAsyncAssertion(
@@ -674,7 +694,8 @@ const toCompleteWithValueSatisfyingAssertion = createAsyncAssertion(
 
     const lastValue = result.values[result.values.length - 1];
 
-    // Partial object match
+    // Partial object match for non-null objects; otherwise 'to satisfy' via
+    // valueToSchema.
     if (spec !== null && typeof spec === 'object') {
       const value = lastValue as Record<string, unknown>;
       const specObj = spec as Record<string, unknown>;
@@ -688,6 +709,11 @@ const toCompleteWithValueSatisfyingAssertion = createAsyncAssertion(
           };
         }
       }
+    } else {
+      return {
+        schema: valueToSchema(spec, valueToSchemaOptionsForSatisfies),
+        subject: lastValue,
+      };
     }
   },
 );
