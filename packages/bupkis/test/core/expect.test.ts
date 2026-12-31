@@ -178,6 +178,54 @@ describe('core API', () => {
         );
       });
 
+      it('should suggest a similar phrase after stripping negation', () => {
+        expect(
+          () => {
+            // @ts-expect-error -- misspelled assertion
+            expect(42, 'not to equall', 43);
+          },
+          'to throw a',
+          UnknownAssertionError,
+          'satisfying',
+          /Did you mean 'to equal'/,
+        );
+      });
+
+      it('should show signatures for an incompatible subject', () => {
+        expect(
+          () => expect(42, 'to be empty'),
+          'to throw a',
+          UnknownAssertionError,
+          'satisfying',
+          /Possible signatures:[\s\S]*\{string\} 'to be empty'/,
+        );
+      });
+
+      it('should show argument types when an argument is missing', () => {
+        expect(
+          // @ts-expect-error -- missing comparison value
+          () => expect(42, 'to be greater than'),
+          'to throw a',
+          UnknownAssertionError,
+          'satisfying',
+          /\{number\} 'to be greater than'.*\{number\}/,
+        );
+      });
+
+      it('should look up misspelled custom phrases on the current instance', () => {
+        const { expect: local } = expect.use([
+          expect.createAssertion(['to be a widget'], z.string()),
+        ]);
+        expect(
+          // @ts-expect-error -- wrong type and misspelled custom assertion
+          () => local(42, 'to be a widgit'),
+          'to throw a',
+          UnknownAssertionError,
+          'satisfying',
+          /Did you mean 'to be a widget'/,
+        );
+      });
+
       describe('when non-AssertionError is thrown from an assertion implementation (sync)', () => {
         describe('when the error is a ZodError', () => {
           it('should re-throw as an AssertionError', async () => {
