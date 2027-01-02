@@ -1,3 +1,5 @@
+// @cspell:ignore widgit equall
+
 import { describe, it } from 'node:test';
 import { stripVTControlCharacters } from 'node:util';
 

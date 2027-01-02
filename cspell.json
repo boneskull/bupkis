@@ -32,7 +32,8 @@
     "node_modules",
     "worktrees",
     ".worktrees",
-    "specs"
+    "specs",
+    "**/__snapshots__/**"
   ],
   "ignoreRandomStrings": true,
   "ignoreWords": [
