@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.3](https://github.com/boneskull/bupkis/compare/@bupkis/rxjs-v1.0.2...@bupkis/rxjs-v1.0.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **rxjs:** match non-object satisfying specs via valueToSchema ([24fef4b](https://github.com/boneskull/bupkis/commit/24fef4bc9bbe845289072497b311b0a202f54aaa)), refs [#669](https://github.com/boneskull/bupkis/issues/669)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * bupkis bumped from >=0.15.0 to >=1.1.0
+
 ## [1.0.2](https://github.com/boneskull/bupkis/compare/@bupkis/rxjs-v1.0.1...@bupkis/rxjs-v1.0.2) (2026-12-02)
 
 
