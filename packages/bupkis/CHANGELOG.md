@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/boneskull/bupkis/compare/bupkis-v1.0.2...bupkis-v1.1.0) (2027-01-02)
+
+
+### Features
+
+* **bupkis:** suggest possible signatures for unknown assertions ([#707](https://github.com/boneskull/bupkis/issues/707)) ([c313716](https://github.com/boneskull/bupkis/commit/c31371612f97f5ea4674b5d7d572f19e42a51795))
+
 ## [1.0.2](https://github.com/boneskull/bupkis/compare/bupkis-v1.1.1...bupkis-v1.0.2) (2026-12-02)
 
 
