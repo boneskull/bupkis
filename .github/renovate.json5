@@ -31,7 +31,7 @@
     },
     {
       matchManagers: ['npm'],
-      matchPackageNames: ['markdownlint-cli2*'],
+      matchPackageNames: ['/^markdownlint-cli2/'],
       groupName: 'markdownlint-cli2',
       matchDepTypes: ['devDependencies'],
     },
