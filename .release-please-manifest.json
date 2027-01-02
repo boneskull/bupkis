@@ -1,5 +1,5 @@
 {
-  "packages/bupkis": "1.1.0",
+  "packages/bupkis": "1.0.2",
   "packages/codemod-core": "1.0.2",
   "packages/events": "1.0.2",
   "packages/from-assert": "1.0.2",
