@@ -41,6 +41,7 @@ import {
 import { createUse } from './use.js';
 
 const debug = createDebug('bupkis:expect');
+const { abs } = Math;
 
 /**
  * Creates an asynchronous expect function by extending a parent expectAsync
@@ -314,7 +315,10 @@ export function createExpectAsyncFunction<
       }
     }
 
-    throwInvalidParametersError(args);
+    throwInvalidParametersError(
+      args,
+      argsMatrix.length === 1 ? phraseIndex : undefined,
+    );
   };
   return expectAsyncFunction;
 }
@@ -582,7 +586,10 @@ export function createExpectSyncFunction<
       }
     }
 
-    throwInvalidParametersError(args);
+    throwInvalidParametersError(
+      args,
+      argsMatrix.length === 1 ? phraseIndex : undefined,
+    );
   };
 
   return expectFunction;
@@ -913,6 +920,74 @@ const getCandidateAssertions = <T extends IndexableAssertion>(
 };
 
 /**
+ * Match one insertion, deletion, substitution or adjacent transposition. Stop
+ * at the first difference to avoid a distance matrix on the error path.
+ *
+ * @function
+ */
+const isClosePhrase = (a: string, b: string): boolean => {
+  if (abs(a.length - b.length) > 1) {
+    return false;
+  }
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) {
+    i++;
+  }
+  if (a.length !== b.length) {
+    return a.length > b.length
+      ? a.slice(i + 1) === b.slice(i)
+      : a.slice(i) === b.slice(i + 1);
+  }
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] &&
+      b[i] === a[i + 1] &&
+      a.slice(i + 2) === b.slice(i + 2))
+  );
+};
+
+/**
+ * Show possible signatures, not claimed matches: parsing again could run
+ * user-defined refinements twice. Never guess which conjunct failed.
+ *
+ * @function
+ */
+const assertionHint = (
+  args: readonly unknown[],
+  index: ReadonlyMap<string, readonly (AnyAsyncAssertion | AnySyncAssertion)[]>,
+): string => {
+  const phrase = extractPhraseFromArgs(
+    maybeProcessNegation(args).processedArgs,
+  );
+  if (!phrase) {
+    return '';
+  }
+  const exact = index.has(phrase);
+  const match = exact
+    ? phrase
+    : [...index.keys()].find((candidate) => isClosePhrase(phrase, candidate));
+  if (!match) {
+    return '';
+  }
+  const signatures = new Set<string>();
+  for (const assertion of index.get(match) ?? []) {
+    try {
+      signatures.add(assertion.toString());
+    } catch {
+      // A custom schema's formatter must not mask the original error.
+      continue;
+    }
+    if (signatures.size === 5) {
+      break;
+    }
+  }
+  const suggestion = exact ? '' : `\nDid you mean ${inspect(match)}?`;
+  return signatures.size
+    ? `${suggestion}\nPossible signatures:\n  ${[...signatures].join('\n  ')}`
+    : suggestion;
+};
+
+/**
  * Throws an error indicating that no valid assertion could be found for the
  * provided arguments.
  *
@@ -920,11 +995,17 @@ const getCandidateAssertions = <T extends IndexableAssertion>(
  * @param args The arguments that were passed to the expect function
  * @internal
  */
-const throwInvalidParametersError = (args: readonly unknown[]): never => {
+const throwInvalidParametersError = (
+  args: readonly unknown[],
+  index?: ReadonlyMap<
+    string,
+    readonly (AnyAsyncAssertion | AnySyncAssertion)[]
+  >,
+): never => {
   const inspectedArgs = inspect(args, { depth: 1 });
   debug('Invalid arguments. No assertion matched: %s', inspectedArgs);
   throw new UnknownAssertionError(
-    `Invalid arguments. No assertion matched: ${inspectedArgs}`,
+    `Invalid arguments. No assertion matched: ${inspectedArgs}${index ? assertionHint(args, index) : ''}`,
     { args },
   );
 };
